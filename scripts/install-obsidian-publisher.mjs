@@ -1,0 +1,12 @@
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { homedir } from 'node:os';
+const vault = process.argv[2] ?? resolve(homedir(), 'Documents/ObsidianVault');
+const target = resolve(vault, '.obsidian/plugins/blog-publisher');
+mkdirSync(target, { recursive: true });
+cpSync(new URL('../integrations/obsidian-publisher/manifest.json', import.meta.url), resolve(target, 'manifest.json'));
+const core = readFileSync(new URL('../integrations/obsidian-publisher/commit.cjs', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../integrations/obsidian-publisher/main.js', import.meta.url), 'utf8');
+const bundled = source.replace("require('./commit.cjs')", `(() => { const module = { exports: {} }; ${core}; return module.exports; })()`);
+writeFileSync(resolve(target, 'main.js'), bundled);
+console.log(`Installed Blog Publisher in ${target}`);

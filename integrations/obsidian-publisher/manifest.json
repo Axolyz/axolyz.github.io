@@ -1,0 +1,9 @@
+{
+  "id": "blog-publisher",
+  "name": "Blog Publisher",
+  "version": "1.0.0",
+  "minAppVersion": "1.11.14",
+  "description": "Publish blog notes through Enveloppe conversion and atomic Git commits.",
+  "author": "Axolyz",
+  "isDesktopOnly": false
+}

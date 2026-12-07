@@ -4,7 +4,7 @@
 
 ## 写作与发布
 
-在 Obsidian 按 **⌘⌥B** 新建文章，**⌘⌥M** 新建动态。写完勾选 `publish`，按 **⌘⌥P** 发布当前笔记；Enveloppe 创建并合并 PR，GitHub Actions 构建后更新 GitHub Pages。
+在 Obsidian 按 **⌘⌥B** 新建文章，**⌘⌥M** 新建动态。写完勾选 `publish`，按 **⌘⌥P** 发布当前笔记；Blog Publisher 调用 Enveloppe 转换笔记和配图，再原子提交到最新 main，GitHub Actions 构建后更新 GitHub Pages。
 
 - `Writing/Blog/` → `src/content/posts/`
 - `Writing/Moments/` → `src/content/moments/`
@@ -24,6 +24,7 @@
 - `src/theme/visuals.ts`、`src/components/CoverHero.astro`：固定通栏头图、统一尺寸与焦点。首页及导航页标题叠图，标题组在导航分隔线与图片底边之间居中；文章标题和元信息在图下。
 - `src/styles/overrides.css`：Sumi 参考配色与交互；`covers.css`：头图、月牙、斜切预览与列表宽度；`typography.css`：字体分工。
 - `src/publishing/obsidian-markdown.mjs`：Enveloppe 链接、图片、折叠 Callout 与首图元数据。
+- `integrations/obsidian-publisher/`：本地发布插件及原子 Git 提交。运行 `node scripts/install-obsidian-publisher.mjs` 安装或更新到 Vault，启用 `blog-publisher`；保留 Enveloppe 7.8.2 提供转换和现有 Secret Storage 凭据。
 - `src/content/`：发布副本及默认 About；`public/`：站点图片与公开附件。
 
 所有文章预览列表（首页、Posts/分页、系列详情、标签详情）在原生外框内扩展到最多 60rem；纯目录、Archives、Search、Moments、About 与文章正文保持原生阅读宽度。带图条目整块可点击，悬停范围与图同高；系列链接独立，图片下沿贴分隔线。桌面右图占 36%，首选比例 16:9，单边斜切。
@@ -57,6 +58,10 @@ uv run --with 'fonttools[woff]' python scripts/prepare-fonts.py
 字体按站名字形、常用核心字、其余完整字形分片；核心字表结合固定版本文楷的常用字分片和生成时的正文，后续新增字仍能按需加载。日文核心包排除中文已有字形，保持中文优先。构建时 `src/theme/font-assets.ts` 将字体发布为内容哈希 URL：站名／核心字体声明直接放进 head，提前加载 Maple Regular、中文 Regular 核心包和站名 Bold 中日小包；其余声明使用独立可缓存样式表，不再挤入主样式。`public/site-fonts/` 是忽略的构建产物，干净 CI 会自动生成。
 
 ## 更新上游
+
+发布不再使用 Enveloppe 的日期分支和 PR/squash 合并。每次从最新 main 新建独立临时分支转换正文与附件，验证范围后以单个 Git 提交更新 main，不使用 force。无关文件的并发更新自动接续；同一文件发生真实并发修改则停止，不覆盖远端。失败时保留临时分支，可直接重试；相同内容不重复提交，成功后清理临时分支。原快捷键和 Enveloppe 发布命令已重定向，原批量命令保留新增／已有笔记的筛选范围，旧文件／编辑菜单关闭，右键使用 Publish to blog。
+
+本地桥接固定核验 Enveloppe 7.8.2。升级时检查转换调用、路径参数、元数据副本与配图导出，再更新版本约束；不要直接修改原插件的打包代码。换机后从本仓库重装本地插件。
 
 ```sh
 pnpm theme:check
