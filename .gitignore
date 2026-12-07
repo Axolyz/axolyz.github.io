@@ -10,3 +10,4 @@ public/post-previews/
 *.log
 test-results/
 playwright-report/
+public/site-fonts/

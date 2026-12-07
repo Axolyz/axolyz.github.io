@@ -1,14 +1,13 @@
 import { dirname, resolve, relative } from "node:path";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { searchUI } from "./search-ui";
-import { cjkEmphasisFaces } from "./cjk-emphasis";
+import { prepareFontAssets } from "./font-assets";
 import { showBrandMoon } from "./visuals";
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 const themeRoot = dirname(fileURLToPath(import.meta.resolve("astro-sage")));
-const fontBundle = resolve(projectRoot, "src/assets/fonts/custom/fonts.css");
 
 // Fail explicitly after upstream changes instead of silently losing site features.
 const anchors: Record<string, string[]> = {
@@ -44,11 +43,7 @@ export function adaptThemeSource(id: string) {
       .replace('new Intl.DateTimeFormat(config.site.lang,', 'new Intl.DateTimeFormat("en-US",');
   }
   if (id === resolve(themeRoot, "styles/global.css")) {
-    const hasCustomFonts = existsSync(fontBundle);
-    const fontImport = hasCustomFonts ? `@import "@fontsource-variable/noto-serif-sc/wght.css";\n@import ${JSON.stringify(fontBundle)};\n` : "";
-    // Inline the mapped faces here: CSS @imports are resolved by
-    // PostCSS and don't necessarily pass through Vite's load hook.
-    return `${fontImport}@import ${JSON.stringify(resolve(projectRoot, "src/styles/cjk-emphasis.css"))};\n@import ${JSON.stringify(resolve(projectRoot, "src/styles/typography.css"))};\n@import ${JSON.stringify(resolve(projectRoot, "src/styles/overrides.css"))};\n@import ${JSON.stringify(resolve(projectRoot, "src/styles/covers.css"))};\n${readSource(id)}\n${cjkEmphasisFaces(hasCustomFonts)}`;
+    return `@import ${JSON.stringify(resolve(projectRoot, "src/styles/cjk-emphasis.css"))};\n@import ${JSON.stringify(resolve(projectRoot, "src/styles/typography.css"))};\n@import ${JSON.stringify(resolve(projectRoot, "src/styles/overrides.css"))};\n@import ${JSON.stringify(resolve(projectRoot, "src/styles/covers.css"))};\n${readSource(id)}`;
   }
   if (id === resolve(themeRoot, "routes/index.astro")) {
     const source = readSource(id);
@@ -117,7 +112,7 @@ export function adaptThemeSource(id: string) {
     return readSource(id)
       .replace('<link rel="icon" href={getAssetPath("favicon.ico")} sizes="any" />', `<link rel="icon" type="image/png" href={getAssetPath("favicon-32.png") + "?v=${iconVersion}"} sizes="32x32" />`)
       .replace("---\n", `---\nimport { homeCover } from ${JSON.stringify(resolve(projectRoot, "src/theme/visuals.ts"))};\n`)
-      .replace('<meta name="viewport" content="width=device-width, initial-scale=1" />', '<meta name="viewport" content="width=device-width, initial-scale=1" />\n    <link rel="preload" as="image" href={homeCover.src} fetchpriority="high" />')
+      .replace('<meta name="viewport" content="width=device-width, initial-scale=1" />', '<meta name="viewport" content="width=device-width, initial-scale=1" />\n    <link rel="preload" as="image" href={homeCover.src} fetchpriority="high" />' + prepareFontAssets(projectRoot).head)
       .replaceAll("Astro.currentLocale ?? site.lang", "Astro.locals.contentLanguage ?? Astro.currentLocale ?? site.lang")
       // Accept supported stored values; otherwise use the OS preference
       // before the native theme script and first paint.

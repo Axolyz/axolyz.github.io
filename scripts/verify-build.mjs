@@ -23,10 +23,15 @@ for (const path of pages) {
     assert.ok(coverEnd < html.indexOf("<main"), `${path}: cover stays outside the native article layout`);
     assert.ok(html.includes('class="post-header"'), `${path}: native article header remains`);
   }
+  assert.match(html, /<style data-site-fonts>/, `${path}: critical font declarations in the head`);
+  assert.match(html, /<link[^>]+rel="preload"[^>]+as="font"[^>]+crossorigin/, `${path}: preload fonts with anonymous CORS`);
+  assert.match(html, /<link[^>]+rel="stylesheet"[^>]+href="\/site-fonts\/faces-[a-f0-9]+\.css"/, `${path}: separate cacheable font stylesheet`);
+  for (const match of html.matchAll(/url\(["']?(\/site-fonts\/[^)"']+)/g)) references.add(match[1]);
   for (const match of html.matchAll(/\b(?:src|href)="(\/[^"#?]*)/g)) references.add(match[1]);
 }
 // Includes fonts referenced by compiled styles, so CI cannot silently lose them.
 for (const path of built.filter(path => path.endsWith(".css"))) {
+  if (path.includes("/_astro/")) assert.ok(!readFileSync(path, "utf8").includes('font-family:"Blog Tsuku'), `${path}: CJK declarations must stay out of critical theme CSS`);
   for (const match of readFileSync(path, "utf8").matchAll(/url\(["']?(\/[^)"']+)/g)) references.add(match[1].split(/[?#]/)[0]);
 }
 for (const reference of references) {

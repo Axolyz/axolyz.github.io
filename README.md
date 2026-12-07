@@ -54,6 +54,8 @@ uv run --with 'fonttools[woff]' python scripts/prepare-fonts.py
 
 脚本读取 `~/Documents/fonts`（可用 `--library` 指定），保留 OpenType 特性和版权元数据，输出 WOFF2 与 CSS；生成签名只存在忽略的 `.sage-cache/fonts/manifest.json`。普通开发、CI 和发布不运行此步骤。
 
+字体按站名字形、常用核心字、其余完整字形分片；核心字表结合固定版本文楷的常用字分片和生成时的正文，后续新增字仍能按需加载。日文核心包排除中文已有字形，保持中文优先。构建时 `src/theme/font-assets.ts` 将字体发布为内容哈希 URL：站名／核心字体声明直接放进 head，提前加载 Maple Regular、中文 Regular 核心包和站名 Bold 中日小包；其余声明使用独立可缓存样式表，不再挤入主样式。`public/site-fonts/` 是忽略的构建产物，干净 CI 会自动生成。
+
 ## 更新上游
 
 ```sh

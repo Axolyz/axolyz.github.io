@@ -5,6 +5,7 @@ import { cpSync, existsSync, readFileSync } from "node:fs";
 import astroSage, { type SageConfig } from "astro-sage";
 import { satteri } from "@astrojs/markdown-satteri";
 import { obsidianPlugin } from "../publishing/obsidian-markdown.mjs";
+import { prepareFontAssets } from "./font-assets";
 import { adaptThemeSource } from "./source-adaptations";
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -21,6 +22,7 @@ export function siteTheme(config: SageConfig) {
   };
   const setup = theme.hooks["astro:config:setup"]!;
   theme.hooks["astro:config:setup"] = async (options) => {
+    prepareFontAssets(projectRoot);
     let configured = options.config;
     await setup({
       ...options,
